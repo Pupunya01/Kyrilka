@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  python-service:
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    container_name: python-product-service
+    ports:
+      - "8080:8080"
+    environment:
+      - JAVA_SERVICE_URL=http://java-service:8081
+    depends_on:
+      - java-service
+    networks:
+      - microservice-network
+    restart: unless-stopped
+
+  java-service:
+    build:
+      context: ./java-service
+      dockerfile: Dockerfile
+    container_name: java-price-calculator
+    ports:
+      - "8081:8081"
+    networks:
+      - microservice-network
+    restart: unless-stopped
+
+networks:
+  microservice-network:
+    driver: bridge
